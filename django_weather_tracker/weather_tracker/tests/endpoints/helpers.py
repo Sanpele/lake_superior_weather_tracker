@@ -1,8 +1,9 @@
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 
+SCRAPE_TOKEN = "test-scrape-token"
 GET_REQUEST = "weather_tracker.scraping_logic.weather_web_scraper.get_request"
 ISSUE_LINE = "&#60;br/>Issued 10:30  AM EDT 16 June 2026"
 FEED_UPDATED = "2026-06-16T14:26:57Z"
@@ -39,11 +40,17 @@ def feed(*entries, updated=FEED_UPDATED):
     <updated>{updated}</updated>{body}</feed>"""
 
 
+@override_settings(SCRAPE_TOKEN=SCRAPE_TOKEN)
 class WeatherEndpointTestCase(TestCase):
+
+    def scrape(self):
+        return self.client.post(
+            "/weather/", HTTP_AUTHORIZATION=f"Bearer {SCRAPE_TOKEN}"
+        )
 
     def ingest(self, xml):
         with patch(GET_REQUEST, return_value=xml):
-            return self.client.post("/weather/").json()
+            return self.scrape().json()
 
     def daily_conditions(self):
         response = self.client.get("/weather-report/")

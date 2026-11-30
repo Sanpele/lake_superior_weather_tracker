@@ -38,7 +38,7 @@ class TestFeedFailures(WeatherEndpointTestCase):
         with patch(
             "weather_tracker.utils.requests.get", side_effect=requests.Timeout
         ) as get:
-            response = self.client.post("/weather/")
+            response = self.scrape()
 
         self.assertEqual(get.call_args.kwargs["timeout"], 20)
         self.assert_failed_and_nothing_changed(response)
@@ -46,18 +46,18 @@ class TestFeedFailures(WeatherEndpointTestCase):
     def test_feed_request_refused__fails(self):
         refused = Mock(status_code=503, text="Service unavailable")
         with patch("weather_tracker.utils.requests.get", return_value=refused):
-            response = self.client.post("/weather/")
+            response = self.scrape()
 
         self.assert_failed_and_nothing_changed(response)
 
     def test_unreadable_feed__fails(self):
         with patch(GET_REQUEST, return_value="<html>maintenance</html"):
-            response = self.client.post("/weather/")
+            response = self.scrape()
 
         self.assert_failed_and_nothing_changed(response)
 
     def test_feed_with_no_bulletins__fails(self):
         with patch(GET_REQUEST, return_value=feed(updated=LATER_FEED_UPDATED)):
-            response = self.client.post("/weather/")
+            response = self.scrape()
 
         self.assert_failed_and_nothing_changed(response)
