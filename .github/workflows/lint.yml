@@ -16,3 +16,18 @@ jobs:
       - run: pip install black==25.1.0
       - run: black --check .
 
+  eslint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./lake_superior_fe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: lake_superior_fe/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+
