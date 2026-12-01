@@ -9,6 +9,7 @@ from weather_tracker.daily_conditions import build_daily_conditions
 from weather_tracker.exceptions import ScraperError
 from weather_tracker.db_managers.weather_report_manager import WeatherReportManager
 from weather_tracker.parsers.marine_xml_api_parser import MarineXmlAPIParser
+from weather_tracker.permissions import HasScrapeToken
 from weather_tracker.scraping_logic.weather_web_scraper import GovWeatherRequest
 from weather_tracker.serializers.weather_report_serializer import (
     WeatherReportSerializer,
@@ -18,6 +19,8 @@ logger = structlog.get_logger(__name__)
 
 
 class WeatherForecastView(APIView):
+    authentication_classes = []  # the scrape token is the only way in
+    permission_classes = [HasScrapeToken]
     http_method_names = ["get", "post"]
 
     def get(self, request: Request):

@@ -19,6 +19,9 @@ if DEBUG:
 else:
     SECRET_KEY = env.str("SECRET_KEY")
 
+# Required by /weather/. Left unset, that endpoint rejects every request.
+SCRAPE_TOKEN = env.str("SCRAPE_TOKEN", default="")
+
 ALLOWED_HOSTS = [
     "127.0.0.1",
     "hpseven.pythonanywhere.com",
