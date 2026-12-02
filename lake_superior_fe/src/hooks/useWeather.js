@@ -11,8 +11,6 @@ export function useWeather() {
 
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
-    setError(null)
     getWeather()
       .then((d) => {
         if (!cancelled) {
