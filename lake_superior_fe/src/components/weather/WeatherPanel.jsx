@@ -1,3 +1,4 @@
+import { formatTime, staleNotice } from '../../utils/freshness'
 import { describeWind } from '../../utils/windUtils'
 
 /**
@@ -8,11 +9,31 @@ function WeatherPanel({ data, loading, error }) {
   if (error) return <div className="weather-panel weather-panel--error">{error}</div>
   if (!data || !data.daily_conditions) return null
 
+  const notice = staleNotice(data)
+
   return (
     <div className="weather-panel">
       <h3 style={{ margin: '0 0 0.5rem 0' }}>Daily Weather Reports</h3>
+      {notice && (
+        <p
+          role="alert"
+          style={{
+            margin: '0 0 0.5rem 0',
+            padding: '0.4rem',
+            border: '1px solid #b45309',
+            borderRadius: 4,
+            background: '#fef3c7',
+            color: '#78350f',
+            fontSize: '0.85rem'
+          }}
+        >
+          {notice}
+        </p>
+      )}
       <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.8rem' }}>
-        Updated: {data.updated_at ? new Date(data.updated_at).toLocaleString() : 'N/A'}
+        Updated: {data.updated_at ? formatTime(data.updated_at) : 'N/A'}
+        {' · '}
+        Checked: {data.checked_at ? formatTime(data.checked_at) : 'N/A'}
       </p>
       <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
         {data.daily_conditions.map((conditions) => (

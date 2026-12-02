@@ -1,5 +1,6 @@
 import structlog
 from django.db import DatabaseError
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -43,7 +44,9 @@ class WeatherForecastView(APIView):
             )
 
         try:
-            saved, already_saved = WeatherReportManager().save_list(weather_report_list)
+            manager = WeatherReportManager()
+            saved, already_saved = manager.save_list(weather_report_list)
+            manager.record_feed_check()
         except DatabaseError:
             logger.exception("Could not save the marine feed")
             return Response(
@@ -67,7 +70,9 @@ class DailyWeatherReportView(APIView):
         logger.info("Daily Weather Report")
 
         try:
-            latest_reports = WeatherReportManager().get_latest_weather_reports()
+            manager = WeatherReportManager()
+            latest_reports = manager.get_latest_weather_reports()
+            checked_at = manager.last_feed_check()
         except DatabaseError:
             logger.exception("Could not read daily weather reports")
             return Response(
@@ -75,4 +80,9 @@ class DailyWeatherReportView(APIView):
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
-        return Response({"success": True, **build_daily_conditions(latest_reports)})
+        return Response(
+            {
+                "success": True,
+                **build_daily_conditions(latest_reports, checked_at, timezone.now()),
+            }
+        )

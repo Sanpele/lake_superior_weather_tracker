@@ -53,3 +53,9 @@ class WeatherReport(models.Model):
                 name="unique_region_type_status_published",
             )
         ]
+
+
+class FeedCheck(models.Model):
+    """When the marine feed was last read and saved successfully. Holds one row."""
+
+    checked_at = models.DateTimeField()
