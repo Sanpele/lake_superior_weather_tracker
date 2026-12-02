@@ -24,6 +24,14 @@ _Avoid_: Wind heading
 A Bulletin is current when it appeared in the newest feed we read, whenever it was published. A Bulletin that drops out of the feed is no longer current.
 _Avoid_: Latest, today's
 
+**Last checked**:
+When we last read and saved the marine feed successfully, whether or not it had anything new.
+_Avoid_: Last updated, last scraped
+
+**Stale**:
+Conditions whose Last checked time is more than two hours old, so they may no longer match the feed.
+_Avoid_: Old, expired
+
 **Daily conditions**:
 What a region's current Bulletins tell us about its wind, waves, and visibility. Every region has Daily conditions, even when parts of them are Unknown.
 _Avoid_: Daily report, weather summary

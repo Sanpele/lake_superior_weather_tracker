@@ -2,10 +2,16 @@
 
 Every region is always present, western first. A value the Bulletins did not
 give us is Unknown or null. Wind is named by the direction it blows from.
-updated_at is when the newest feed we read was updated.
+updated_at is when Environment Canada last changed the newest feed we read.
+checked_at is when we last read and saved the feed, and decides whether the
+conditions are stale.
 """
 
+from datetime import datetime, timedelta
+
 from weather_tracker.bulletin_interpretation import Region, ReportType, WindState
+
+STALE_AFTER = timedelta(hours=2)
 
 _REGION_NAMES = {
     Region.WESTERN_LAKE_SUPERIOR: "Western Lake Superior",
@@ -13,9 +19,11 @@ _REGION_NAMES = {
 }
 
 
-def build_daily_conditions(reports) -> dict:
+def build_daily_conditions(reports, checked_at: datetime | None, now: datetime) -> dict:
     return {
         "updated_at": max((r.last_seen_at for r in reports), default=None),
+        "checked_at": checked_at,
+        "stale": checked_at is None or now - checked_at > STALE_AFTER,
         "daily_conditions": [
             _region_conditions(region, name, reports)
             for region, name in _REGION_NAMES.items()

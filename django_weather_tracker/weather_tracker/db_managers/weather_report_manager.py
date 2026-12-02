@@ -2,8 +2,9 @@ import logging
 
 from django.db import transaction
 from django.db.models import Max
+from django.utils import timezone
 
-from weather_tracker.models import WeatherReport
+from weather_tracker.models import FeedCheck, WeatherReport
 
 
 class WeatherReportManager:
@@ -26,6 +27,16 @@ class WeatherReportManager:
                     report.save()
                     saved += 1
         return saved, len(weather_report_list) - saved
+
+    def record_feed_check(self) -> None:
+        """Note that the feed was just read and saved successfully."""
+        FeedCheck.objects.update_or_create(
+            pk=1, defaults={"checked_at": timezone.now()}
+        )
+
+    def last_feed_check(self):
+        check = FeedCheck.objects.filter(pk=1).first()
+        return check.checked_at if check else None
 
     def get_latest_weather_reports(self):
         """The Bulletins in the newest feed we read."""
